@@ -1,0 +1,78 @@
+"""Tests for Software Engineering Context Graph API."""
+
+import os
+import pytest
+from unittest.mock import AsyncMock, patch
+from fastapi.testclient import TestClient
+
+# Set placeholder keys before importing app modules so framework agents that
+# validate API keys at module-level (e.g. PydanticAI) don't raise on import.
+# These are never used — no real LLM calls happen in unit tests.
+os.environ.setdefault("ANTHROPIC_API_KEY", "test-placeholder")
+os.environ.setdefault("OPENAI_API_KEY", "test-placeholder")
+os.environ.setdefault("GOOGLE_API_KEY", "test-placeholder")
+
+from app.main import app
+
+
+@pytest.fixture(autouse=True)
+def mock_backend():
+    """Mock the memory backend for all tests.
+
+    Patches both the bolt-Neo4j path (connect_neo4j, vector index) and the
+    NAMS path (connect_memory) so a single test file works regardless of
+    which backend the generated project targets.
+    """
+    with patch("app.context_graph_client.connect_neo4j", new_callable=AsyncMock), \
+         patch("app.context_graph_client.close_neo4j", new_callable=AsyncMock), \
+         patch("app.main.is_connected", return_value=True), \
+         patch("app.main.get_memory_status", return_value=True), \
+         patch("app.memory.connect_memory", new_callable=AsyncMock), \
+         patch("app.memory.close_memory", new_callable=AsyncMock), \
+         patch("app.vector_client.create_vector_index", new_callable=AsyncMock):
+        yield
+
+
+client = TestClient(app)
+
+
+def test_health():
+    response = client.get("/health")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "ok"
+    assert data["domain"] == "software-engineering"
+
+
+
+def test_scenarios():
+    response = client.get("/api/scenarios")
+    assert response.status_code == 200
+    data = response.json()
+    assert "domain" in data
+    assert "scenarios" in data
+    assert isinstance(data["scenarios"], list)
+
+
+def test_health_reports_bolt_backend_with_memory_field():
+    response = client.get("/health")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["memory_backend"] == "bolt"
+    assert data["neo4j"] is True
+    assert data["memory"] is True
+
+
+def test_health_surfaces_live_memory_write_failures():
+    """A store_message() failure (e.g. wrong NEO4J_DATABASE) must flip
+    /health to degraded with the classified error — not stay "ok" while
+    every memory write silently fails."""
+    with patch("app.main.get_error_category", return_value="network"), \
+         patch("app.main.get_error_detail", return_value="ConnectionError"):
+        response = client.get("/health")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "degraded"
+    assert data["memory"] is False
+    assert data["memory_error"] == "network"
+    assert data["memory_error_detail"] == "ConnectionError"

@@ -1,0 +1,698 @@
+{
+  "domain": {
+    "id": "software-engineering",
+    "name": "Software Engineering",
+    "description": "Software development lifecycle, repositories, issues, deployments, and team collaboration",
+    "tagline": "AI-powered Software Intelligence",
+    "emoji": "\ud83d\udcbb"
+  },
+  "entity_types": [
+    {
+      "label": "Person",
+      "pole_type": "PERSON",
+      "subtype": null,
+      "color": "#22c55e",
+      "icon": "user",
+      "properties": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "label": "Organization",
+      "pole_type": "ORGANIZATION",
+      "subtype": null,
+      "color": "#3b82f6",
+      "icon": "building",
+      "properties": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "industry",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "label": "Location",
+      "pole_type": "LOCATION",
+      "subtype": null,
+      "color": "#a855f7",
+      "icon": "map-pin",
+      "properties": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "address",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "latitude",
+          "type": "float",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "longitude",
+          "type": "float",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "label": "Event",
+      "pole_type": "EVENT",
+      "subtype": null,
+      "color": "#f97316",
+      "icon": "calendar",
+      "properties": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "date",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "label": "Object",
+      "pole_type": "OBJECT",
+      "subtype": null,
+      "color": "#eab308",
+      "icon": "box",
+      "properties": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "label": "Repository",
+      "pole_type": "OBJECT",
+      "subtype": "CODE_REPOSITORY",
+      "color": "#6366f1",
+      "icon": "git-branch",
+      "properties": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "visibility",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": [
+            "public",
+            "private",
+            "internal"
+          ],
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "default_branch",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": "main",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "label": "Issue",
+      "pole_type": "EVENT",
+      "subtype": "ISSUE",
+      "color": "#ef4444",
+      "icon": "circle-dot",
+      "properties": [
+        {
+          "name": "issue_id",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": [
+            "open",
+            "in_progress",
+            "review",
+            "closed"
+          ],
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "priority",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low"
+          ],
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "created_date",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "label": "PullRequest",
+      "pole_type": "EVENT",
+      "subtype": "PULL_REQUEST",
+      "color": "#14b8a6",
+      "icon": "git-pull-request",
+      "properties": [
+        {
+          "name": "pr_id",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": [
+            "draft",
+            "open",
+            "review",
+            "merged",
+            "closed"
+          ],
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "lines_added",
+          "type": "integer",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "lines_removed",
+          "type": "integer",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "created_date",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "label": "Deployment",
+      "pole_type": "EVENT",
+      "subtype": "DEPLOYMENT",
+      "color": "#f59e0b",
+      "icon": "rocket",
+      "properties": [
+        {
+          "name": "deployment_id",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "environment",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": [
+            "development",
+            "staging",
+            "production"
+          ],
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": [
+            "pending",
+            "in_progress",
+            "success",
+            "failed",
+            "rolled_back"
+          ],
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "version",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "date",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "label": "Service",
+      "pole_type": "OBJECT",
+      "subtype": "MICROSERVICE",
+      "color": "#0ea5e9",
+      "icon": "server",
+      "properties": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "service_type",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": [
+            "api",
+            "worker",
+            "frontend",
+            "database",
+            "cache",
+            "queue"
+          ],
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": [
+            "healthy",
+            "degraded",
+            "down"
+          ],
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "label": "Incident",
+      "pole_type": "EVENT",
+      "subtype": "INCIDENT",
+      "color": "#dc2626",
+      "icon": "alert-triangle",
+      "properties": [
+        {
+          "name": "incident_id",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": [
+            "sev1",
+            "sev2",
+            "sev3",
+            "sev4"
+          ],
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "enum": [
+            "detected",
+            "investigating",
+            "mitigating",
+            "resolved",
+            "postmortem"
+          ],
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "started_at",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "resolved_at",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "enum": null,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "type": "WORKS_FOR",
+      "source": "Person",
+      "target": "Organization",
+      "properties": []
+    },
+    {
+      "type": "LOCATED_AT",
+      "source": "Organization",
+      "target": "Location",
+      "properties": []
+    },
+    {
+      "type": "PARTICIPATED_IN",
+      "source": "Person",
+      "target": "Event",
+      "properties": []
+    },
+    {
+      "type": "AUTHORED",
+      "source": "Person",
+      "target": "PullRequest",
+      "properties": []
+    },
+    {
+      "type": "REVIEWED",
+      "source": "Person",
+      "target": "PullRequest",
+      "properties": []
+    },
+    {
+      "type": "ASSIGNED_TO",
+      "source": "Issue",
+      "target": "Person",
+      "properties": []
+    },
+    {
+      "type": "FILED_BY",
+      "source": "Issue",
+      "target": "Person",
+      "properties": []
+    },
+    {
+      "type": "BELONGS_TO",
+      "source": "Issue",
+      "target": "Repository",
+      "properties": []
+    },
+    {
+      "type": "TARGETS",
+      "source": "PullRequest",
+      "target": "Repository",
+      "properties": []
+    },
+    {
+      "type": "FIXES",
+      "source": "PullRequest",
+      "target": "Issue",
+      "properties": []
+    },
+    {
+      "type": "DEPLOYED_TO",
+      "source": "Deployment",
+      "target": "Service",
+      "properties": []
+    },
+    {
+      "type": "TRIGGERED_BY",
+      "source": "Deployment",
+      "target": "PullRequest",
+      "properties": []
+    },
+    {
+      "type": "DEPENDS_ON",
+      "source": "Service",
+      "target": "Service",
+      "properties": []
+    },
+    {
+      "type": "CAUSED_INCIDENT",
+      "source": "Deployment",
+      "target": "Incident",
+      "properties": []
+    },
+    {
+      "type": "AFFECTED",
+      "source": "Incident",
+      "target": "Service",
+      "properties": []
+    },
+    {
+      "type": "ON_CALL",
+      "source": "Person",
+      "target": "Service",
+      "properties": []
+    },
+    {
+      "type": "CONTAINS",
+      "source": "Repository",
+      "target": "Service",
+      "properties": []
+    }
+  ]
+}
