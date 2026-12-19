@@ -12,6 +12,37 @@ export const DOMAIN = {
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
+/**
+ * Fetch JSON with retries and a fresh timeout per attempt.
+ *
+ * Initial panel loads can race with backend restart/reconnect or hit a
+ * transient network error; retrying lets the panel recover without a
+ * full page reload. Throws if every attempt fails or a non-2xx is returned.
+ */
+export async function fetchJsonWithRetry<T>(
+  url: string,
+  init: Omit<RequestInit, "signal"> = {},
+  { attempts = 3, timeoutMs = 10000 }: { attempts?: number; timeoutMs?: number } = {}
+): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const res = await fetch(url, {
+        ...init,
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as T;
+    } catch (err) {
+      lastError = err;
+      if (attempt < attempts - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
+      }
+    }
+  }
+  throw lastError;
+}
+
 export const NODE_COLORS: Record<string, string> = {"Deployment": "#f59e0b", "Event": "#f97316", "Incident": "#dc2626", "Issue": "#ef4444", "Location": "#a855f7", "Object": "#eab308", "Organization": "#3b82f6", "Person": "#22c55e", "PullRequest": "#14b8a6", "Repository": "#6366f1", "Service": "#0ea5e9"};
 
 export const NODE_SIZES: Record<string, number> = {"Deployment": 15, "Event": 20, "Incident": 25, "Issue": 15, "Location": 20, "Object": 20, "Organization": 20, "Person": 20, "PullRequest": 15, "Repository": 25, "Service": 30};

@@ -8,6 +8,7 @@ import logging
 import threading
 
 from neo4j import AsyncGraphDatabase, AsyncDriver
+from neo4j.exceptions import ServiceUnavailable, SessionExpired, TransientError
 from neo4j.graph import Node, Relationship, Path
 
 
@@ -174,6 +175,11 @@ async def connect_neo4j() -> None:
     _driver = AsyncGraphDatabase.driver(
         settings.neo4j_uri,
         auth=(settings.neo4j_username, settings.neo4j_password),
+        # Aura closes idle Bolt connections. Validate connections that have
+        # been idle and recycle long-lived ones so a stale socket is detected
+        # before a query is handed to it.
+        liveness_check_timeout=30,
+        max_connection_lifetime=300,
     )
     await _driver.verify_connectivity()
     _connected = True
@@ -273,18 +279,40 @@ async def execute_cypher(
     driver = get_driver()
     if tool_name and collect:
         _collector.emit_tool_start(tool_name, parameters or {})
-    async with driver.session(database=settings.neo4j_database or None) as session:
-        result = await session.run(query, parameters or {}, timeout=timeout)
-        records = []
-        async for record in result:
-            records.append({k: _serialize(v) for k, v in record.items()})
-        if collect:
-            _collector.collect(records)
-            if tool_name:
-                _collector.collect_tool_call(
-                    tool_name, parameters or {}, str(records[:2])
-                )
-        return records
+
+    # Transient connection failures (idle connection reset by Aura, routing
+    # table refresh, etc.) should be retried rather than surfacing as 500s.
+    # The driver discards the dead connection and a fresh attempt succeeds.
+    attempts = 3
+    records: list[dict] = []
+    for attempt in range(attempts):
+        try:
+            async with driver.session(
+                database=settings.neo4j_database or None
+            ) as session:
+                result = await session.run(query, parameters or {}, timeout=timeout)
+                records = []
+                async for record in result:
+                    records.append({k: _serialize(v) for k, v in record.items()})
+            break
+        except (ServiceUnavailable, SessionExpired, TransientError) as exc:
+            if attempt >= attempts - 1:
+                raise
+            logger.warning(
+                "Transient Neo4j error (attempt %d/%d): %s — retrying",
+                attempt + 1,
+                attempts,
+                exc,
+            )
+            await asyncio.sleep(0.5 * (attempt + 1))
+
+    if collect:
+        _collector.collect(records)
+        if tool_name:
+            _collector.collect_tool_call(
+                tool_name, parameters or {}, str(records[:2])
+            )
+    return records
 
 
 async def search_entities(query: str, label: str | None = None, limit: int = 20) -> list[dict]:
